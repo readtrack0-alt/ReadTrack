@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "450373809779",
+    "project_id": "readtrack-61ae3",
+    "storage_bucket": "readtrack-61ae3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:450373809779:android:27f8a1762a284f24c05c06",
+        "android_client_info": {
+          "package_name": "com.readtrack.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAqdcoiN4AD5n9OnWwZ-rjC8VnP-yXctqc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
