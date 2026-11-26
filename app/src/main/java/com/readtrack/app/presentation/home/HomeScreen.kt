@@ -1,4 +1,8 @@
 package com.readtrack.app.presentation.home
 
-class HomeScreen {
+import androidx.compose.runtime.Composable
+
+@Composable
+fun HomeScreen() {
+    HomeContent()
 }
