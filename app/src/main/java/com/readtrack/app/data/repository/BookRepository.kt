@@ -12,4 +12,23 @@ class BookRepository {
         val newBook = book.copy(id = doc.id)
         doc.set(newBook)
     }
+
+    fun listenToBooks(
+        onResult: (List<Book>) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        booksRef.addSnapshotListener { snapshot, error ->
+
+            if (error != null) {
+                onError(error.message ?: "Unknown error")
+                return@addSnapshotListener
+            }
+
+            val books = snapshot?.documents?.mapNotNull {
+                it.toObject(Book::class.java)
+            } ?: emptyList()
+
+            onResult(books)
+        }
+    }
 }

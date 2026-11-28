@@ -1,8 +1,18 @@
 package com.readtrack.app.presentation.home
 
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun HomeScreen() {
-    HomeContent()
+fun HomeScreen(
+    viewModel: HomeViewModel = viewModel()
+) {
+
+    val state by viewModel.uiState.collectAsState()
+
+    HomeContent(
+        books = state.books,
+        isLoading = state.isLoading,
+        error = state.error
+    )
 }

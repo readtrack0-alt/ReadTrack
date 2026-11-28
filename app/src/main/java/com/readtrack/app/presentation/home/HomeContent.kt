@@ -10,12 +10,11 @@ import androidx.compose.ui.unit.dp
 import com.readtrack.app.data.model.Book
 
 @Composable
-fun HomeContent() {
-
-    val books = listOf(
-        Book(title = "Atomic Habits", author = "James Clear", progress = 40),
-        Book(title = "Deep Work", author = "Cal Newport", progress = 70)
-    )
+fun HomeContent(
+    books: List<Book>,
+    isLoading: Boolean,
+    error: String?
+) {
 
     Scaffold(
         floatingActionButton = {
@@ -27,16 +26,33 @@ fun HomeContent() {
         }
     ) { padding ->
 
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+        when {
+            isLoading -> {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    CircularProgressIndicator()
+                }
+            }
 
-            items(books.size) { index ->
-                BookItem(book = books[index])
+            error != null -> {
+                Text(text = error)
+            }
+
+            books.isEmpty() -> {
+                Text("No books yet. Start reading!")
+            }
+
+            else -> {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(books.size) { index ->
+                        BookItem(book = books[index])
+                    }
+                }
             }
         }
     }
@@ -45,5 +61,20 @@ fun HomeContent() {
 @Preview(showBackground = true)
 @Composable
 fun HomePreview() {
-    HomeContent()
+    HomeContent(
+        books = listOf(
+            Book(
+                title = "Atomic Habits",
+                author = "James Clear",
+                progress = 40
+            ),
+            Book(
+                title = "Deep Work",
+                author = "Cal Newport",
+                progress = 70
+            )
+        ),
+        isLoading = false,
+        error = null
+    )
 }
