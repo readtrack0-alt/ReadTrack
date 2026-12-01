@@ -1,0 +1,51 @@
+package com.readtrack.app.presentation.addedit
+
+import androidx.lifecycle.ViewModel
+import com.readtrack.app.data.model.Book
+import com.readtrack.app.data.repository.BookRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+class AddEditBookViewModel : ViewModel() {
+
+    private val repository = BookRepository()
+
+    private val _uiState = MutableStateFlow(AddEditUiState())
+    val uiState: StateFlow<AddEditUiState> = _uiState
+
+    fun onTitleChange(value: String) {
+        _uiState.value = _uiState.value.copy(title = value)
+    }
+
+    fun onAuthorChange(value: String) {
+        _uiState.value = _uiState.value.copy(author = value)
+    }
+
+    fun onProgressChange(value: String) {
+        _uiState.value = _uiState.value.copy(progress = value)
+    }
+
+    fun saveBook() {
+        val state = _uiState.value
+
+        if (state.title.isBlank() || state.author.isBlank()) {
+            _uiState.value = state.copy(error = "Fields cannot be empty")
+            return
+        }
+
+        val progressInt = state.progress.toIntOrNull() ?: 0
+
+        val book = Book(
+            title = state.title,
+            author = state.author,
+            progress = progressInt
+        )
+
+        repository.addBook(book)
+
+        _uiState.value = state.copy(
+            isSaved = true,
+            isSaving = false
+        )
+    }
+}

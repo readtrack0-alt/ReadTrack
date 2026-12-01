@@ -10,14 +10,15 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddEditBookContent(
-    bookId: String?
+    bookId: String?,
+    state: AddEditUiState,
+    onTitleChange: (String) -> Unit,
+    onAuthorChange: (String) -> Unit,
+    onProgressChange: (String) -> Unit,
+    onSave: () -> Unit
 ) {
 
     val screenTitle = if (bookId == null) "Add Book" else "Update Book"
-
-    var title by remember { mutableStateOf("") }
-    var author by remember { mutableStateOf("") }
-    var progress by remember { mutableStateOf("") }
 
     Scaffold(
         topBar = {
@@ -36,33 +37,35 @@ fun AddEditBookContent(
         ) {
 
             OutlinedTextField(
-                value = title,
-                onValueChange = { title = it },
+                value = state.title,
+                onValueChange = onTitleChange,
                 label = { Text("Book Title") },
                 modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
-                value = author,
-                onValueChange = { author = it },
+                value = state.author,
+                onValueChange = onAuthorChange,
                 label = { Text("Author") },
                 modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
-                value = progress,
-                onValueChange = { progress = it },
+                value = state.progress,
+                onValueChange = onProgressChange,
                 label = { Text("Progress (%)") },
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
-
             Button(
-                onClick = { },
+                onClick = onSave,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Save")
+            }
+
+            if (state.error != null) {
+                Text(state.error, color = MaterialTheme.colorScheme.error)
             }
         }
     }
@@ -72,6 +75,15 @@ fun AddEditBookContent(
 @Composable
 fun AddBookPreview() {
     AddEditBookContent(
-        bookId = null
+        bookId = null,
+        state = AddEditUiState(
+            title = "Atomic Habits",
+            author = "James Clear",
+            progress = "40"
+        ),
+        onTitleChange = {},
+        onAuthorChange = {},
+        onProgressChange = {},
+        onSave = {}
     )
 }
