@@ -31,4 +31,18 @@ class BookRepository {
             onResult(books)
         }
     }
+
+    fun getBookById(
+        bookId: String,
+        onResult: (Book?) -> Unit
+    ) {
+        booksRef.document(bookId).get()
+            .addOnSuccessListener { doc ->
+                onResult(doc.toObject(Book::class.java))
+            }
+    }
+
+    fun updateBook(book: Book) {
+        booksRef.document(book.id).set(book)
+    }
 }

@@ -3,6 +3,7 @@ package com.readtrack.app.presentation.addedit
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -17,6 +18,16 @@ fun AddEditBookContent(
     onProgressChange: (String) -> Unit,
     onSave: () -> Unit
 ) {
+
+    if (state.isLoading) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+        return
+    }
 
     val screenTitle = if (bookId == null) "Add Book" else "Update Book"
 

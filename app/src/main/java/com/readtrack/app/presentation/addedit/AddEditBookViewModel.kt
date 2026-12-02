@@ -13,6 +13,23 @@ class AddEditBookViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(AddEditUiState())
     val uiState: StateFlow<AddEditUiState> = _uiState
 
+    private var currentBookId: String? = null
+
+    fun loadBook(bookId: String) {
+        currentBookId = bookId
+
+        repository.getBookById(bookId) { book ->
+            book?.let {
+                _uiState.value = _uiState.value.copy(
+                    title = it.title,
+                    author = it.author,
+                    progress = it.progress.toString(),
+                    isLoading = false
+                )
+            }
+        }
+    }
+
     fun onTitleChange(value: String) {
         _uiState.value = _uiState.value.copy(title = value)
     }
@@ -36,16 +53,18 @@ class AddEditBookViewModel : ViewModel() {
         val progressInt = state.progress.toIntOrNull() ?: 0
 
         val book = Book(
+            id = currentBookId ?: "",
             title = state.title,
             author = state.author,
             progress = progressInt
         )
 
-        repository.addBook(book)
+        if (currentBookId == null) {
+            repository.addBook(book)
+        } else {
+            repository.updateBook(book)
+        }
 
-        _uiState.value = state.copy(
-            isSaved = true,
-            isSaving = false
-        )
+        _uiState.value = state.copy(isSaved = true)
     }
 }

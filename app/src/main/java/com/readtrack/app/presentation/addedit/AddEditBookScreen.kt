@@ -4,15 +4,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun AddEditBookScreen(
     bookId: String? = null,
-    viewModel: AddEditBookViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
+    viewModel: AddEditBookViewModel = viewModel(),
     onSaved: () -> Unit = {}
 ) {
 
     val state by viewModel.uiState.collectAsState()
+
+    LaunchedEffect(bookId) {
+        if (bookId != null) {
+            viewModel.loadBook(bookId)
+        }
+    }
 
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) onSaved()
