@@ -16,7 +16,8 @@ fun AddEditBookContent(
     onTitleChange: (String) -> Unit,
     onAuthorChange: (String) -> Unit,
     onProgressChange: (String) -> Unit,
-    onSave: () -> Unit
+    onSave: () -> Unit,
+    onDeleteConfirm: () -> Unit
 ) {
 
     if (state.isLoading) {
@@ -30,6 +31,8 @@ fun AddEditBookContent(
     }
 
     val screenTitle = if (bookId == null) "Add Book" else "Update Book"
+
+    var showDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -78,6 +81,45 @@ fun AddEditBookContent(
             if (state.error != null) {
                 Text(state.error, color = MaterialTheme.colorScheme.error)
             }
+
+            if (bookId != null) {
+                Button(
+                    onClick = { showDialog = true },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Delete")
+                }
+            }
+
+            if (showDialog) {
+                AlertDialog(
+                    onDismissRequest = { showDialog = false },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showDialog = false
+                                onDeleteConfirm()
+                            }
+                        ) {
+                            Text("Delete")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = { showDialog = false }
+                        ) {
+                            Text("Cancel")
+                        }
+                    },
+                    title = { Text("Delete Book") },
+                    text = {
+                        Text("Are you sure you want to delete this book?")
+                    }
+                )
+            }
         }
     }
 }
@@ -95,6 +137,7 @@ fun AddBookPreview() {
         onTitleChange = {},
         onAuthorChange = {},
         onProgressChange = {},
-        onSave = {}
+        onSave = {},
+        onDeleteConfirm = {}
     )
 }

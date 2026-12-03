@@ -13,13 +13,15 @@ import com.readtrack.app.data.model.Book
 fun HomeContent(
     books: List<Book>,
     isLoading: Boolean,
-    error: String?
+    error: String?,
+    onAddClick: () -> Unit,
+    onBookClick: (String) -> Unit
 ) {
 
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { }
+                onClick = onAddClick
             ) {
                 Text("+")
             }
@@ -50,7 +52,11 @@ fun HomeContent(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(books.size) { index ->
-                        BookItem(book = books[index])
+                        val book = books[index]
+                        BookItem(
+                            book = book,
+                            onClick = { onBookClick(book.id) }
+                        )
                     }
                 }
             }
@@ -75,6 +81,8 @@ fun HomePreview() {
             )
         ),
         isLoading = false,
-        error = null
+        error = null,
+        onAddClick = {},
+        onBookClick = {}
     )
 }

@@ -5,7 +5,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun HomeScreen(
-    viewModel: HomeViewModel = viewModel()
+    viewModel: HomeViewModel = viewModel(),
+    onAddClick: () -> Unit = {},
+    onBookClick: (String) -> Unit = {}
 ) {
 
     val state by viewModel.uiState.collectAsState()
@@ -13,6 +15,8 @@ fun HomeScreen(
     HomeContent(
         books = state.books,
         isLoading = state.isLoading,
-        error = state.error
+        error = state.error,
+        onAddClick = onAddClick,
+        onBookClick = onBookClick
     )
 }

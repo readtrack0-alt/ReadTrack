@@ -5,6 +5,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.readtrack.app.presentation.addedit.AddEditBookScreen
 import com.readtrack.app.presentation.auth.AuthScreen
 import com.readtrack.app.presentation.home.HomeScreen
 import com.readtrack.app.presentation.splash.SplashScreen
@@ -49,7 +50,27 @@ fun ReadTrackNavGraph() {
         }
 
         composable<Home> {
-            HomeScreen()
+            HomeScreen(
+                onAddClick = {
+                    navController.navigate(AddEditBook())
+                },
+                onBookClick = { bookId ->
+                    navController.navigate(AddEditBook(bookId))
+                }
+            )
+        }
+
+        composable<AddEditBook> { backStackEntry ->
+
+            val args = backStackEntry.arguments
+            val bookId = args?.getString("bookId")
+
+            AddEditBookScreen(
+                bookId = bookId,
+                onSaved = {
+                    navController.popBackStack()
+                }
+            )
         }
     }
 }

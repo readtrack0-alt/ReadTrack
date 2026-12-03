@@ -45,4 +45,8 @@ class BookRepository {
     fun updateBook(book: Book) {
         booksRef.document(book.id).set(book)
     }
+
+    fun deleteBook(bookId: String) {
+        booksRef.document(bookId).delete()
+    }
 }

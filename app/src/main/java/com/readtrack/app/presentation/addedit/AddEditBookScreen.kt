@@ -31,6 +31,7 @@ fun AddEditBookScreen(
         onTitleChange = viewModel::onTitleChange,
         onAuthorChange = viewModel::onAuthorChange,
         onProgressChange = viewModel::onProgressChange,
-        onSave = viewModel::saveBook
+        onSave = viewModel::saveBook,
+        onDeleteConfirm = viewModel::deleteBook
     )
 }

@@ -18,6 +18,8 @@ class AddEditBookViewModel : ViewModel() {
     fun loadBook(bookId: String) {
         currentBookId = bookId
 
+        _uiState.value = _uiState.value.copy(isLoading = true)
+
         repository.getBookById(bookId) { book ->
             book?.let {
                 _uiState.value = _uiState.value.copy(
@@ -66,5 +68,12 @@ class AddEditBookViewModel : ViewModel() {
         }
 
         _uiState.value = state.copy(isSaved = true)
+    }
+
+    fun deleteBook() {
+        currentBookId?.let {
+            repository.deleteBook(it)
+            _uiState.value = _uiState.value.copy(isSaved = true)
+        }
     }
 }

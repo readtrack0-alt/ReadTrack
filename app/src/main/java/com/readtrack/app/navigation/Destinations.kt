@@ -11,3 +11,6 @@ object Home
 
 @Serializable
 object Auth
+
+@Serializable
+data class AddEditBook(val bookId: String? = null)

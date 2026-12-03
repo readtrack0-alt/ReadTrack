@@ -8,9 +8,13 @@ import androidx.compose.ui.unit.dp
 import com.readtrack.app.data.model.Book
 
 @Composable
-fun BookItem(book: Book) {
+fun BookItem(
+    book: Book,
+    onClick: () -> Unit
+) {
 
     Card(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(4.dp)
     ) {
