@@ -1,10 +1,13 @@
 package com.readtrack.app.presentation.addedit
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.readtrack.app.data.model.Book
+import com.readtrack.app.data.remote.BookDoc
 import com.readtrack.app.data.repository.BookRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 
 class AddEditBookViewModel : ViewModel() {
 
@@ -14,6 +17,9 @@ class AddEditBookViewModel : ViewModel() {
     val uiState: StateFlow<AddEditUiState> = _uiState
 
     private var currentBookId: String? = null
+
+    private val _searchResults = MutableStateFlow<List<BookDoc>>(emptyList())
+    val searchResults: StateFlow<List<BookDoc>> = _searchResults
 
     fun loadBook(bookId: String) {
         currentBookId = bookId
@@ -74,6 +80,13 @@ class AddEditBookViewModel : ViewModel() {
         currentBookId?.let {
             repository.deleteBook(it)
             _uiState.value = _uiState.value.copy(isSaved = true)
+        }
+    }
+
+    fun searchBooks(query: String) {
+        viewModelScope.launch {
+            val results = repository.searchBooks(query)
+            _searchResults.value = results
         }
     }
 }

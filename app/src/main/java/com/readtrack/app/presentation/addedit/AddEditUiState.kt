@@ -6,6 +6,6 @@ data class AddEditUiState(
     val progress: String = "",
     val isSaving: Boolean = false,
     val error: String? = null,
-    val isLoading: Boolean = true,
+    val isLoading: Boolean = false,
     val isSaved: Boolean = false
 )

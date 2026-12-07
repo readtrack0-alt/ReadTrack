@@ -15,6 +15,8 @@ fun AddEditBookScreen(
 
     val state by viewModel.uiState.collectAsState()
 
+    val searchResults by viewModel.searchResults.collectAsState()
+
     LaunchedEffect(bookId) {
         if (bookId != null) {
             viewModel.loadBook(bookId)
@@ -28,9 +30,11 @@ fun AddEditBookScreen(
     AddEditBookContent(
         bookId = bookId,
         state = state,
+        searchResults = searchResults,
         onTitleChange = viewModel::onTitleChange,
         onAuthorChange = viewModel::onAuthorChange,
         onProgressChange = viewModel::onProgressChange,
+        onSearch = viewModel::searchBooks,
         onSave = viewModel::saveBook,
         onDeleteConfirm = viewModel::deleteBook
     )

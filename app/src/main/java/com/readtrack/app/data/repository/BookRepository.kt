@@ -1,7 +1,9 @@
 package com.readtrack.app.data.repository
 
 import com.readtrack.app.data.model.Book
+import com.readtrack.app.data.remote.BookDoc
 import com.readtrack.app.data.remote.FirestoreService
+import com.readtrack.app.data.remote.RetrofitInstance
 
 class BookRepository {
 
@@ -48,5 +50,14 @@ class BookRepository {
 
     fun deleteBook(bookId: String) {
         booksRef.document(bookId).delete()
+    }
+
+    suspend fun searchBooks(query: String): List<BookDoc> {
+        return try {
+            val response = RetrofitInstance.api.searchBooks(query)
+            response.docs
+        } catch (e: Exception) {
+            emptyList()
+        }
     }
 }
