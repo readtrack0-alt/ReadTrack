@@ -18,12 +18,14 @@ fun AddEditBookContent(
     bookId: String?,
     state: AddEditUiState,
     searchResults: List<BookDoc>,
+    selectedBook: BookDoc?,
     onTitleChange: (String) -> Unit,
     onAuthorChange: (String) -> Unit,
     onProgressChange: (String) -> Unit,
     onSearch: (String) -> Unit,
     onSave: () -> Unit,
-    onDeleteConfirm: () -> Unit
+    onDeleteConfirm: () -> Unit,
+    onBookSelected: (BookDoc) -> Unit,
 ) {
 
     if (state.isLoading) {
@@ -66,23 +68,59 @@ fun AddEditBookContent(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            if (searchResults.isNotEmpty()) {
+            if (state.title.isNotBlank() && searchResults.isNotEmpty()) {
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(150.dp)
+                        .height(180.dp)
                 ) {
-                    items(searchResults) { book ->
-                        Text(
-                            text = book.title ?: "No title",
+                    items(searchResults.take(5)) { book ->
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
-                                    onTitleChange(book.title ?: "")
-                                    onAuthorChange(book.author_name?.firstOrNull() ?: "")
-                                }
+                                .clickable { onBookSelected(book) }
                                 .padding(8.dp)
+                        ) {
+                            Text(
+                                text = book.title ?: "No title",
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+
+                            Text(
+                                text = book.author_name?.firstOrNull() ?: "Unknown author",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+            }
+
+            selectedBook?.let { book ->
+                Card(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+
+                        Text(
+                            text = book.title ?: "",
+                            style = MaterialTheme.typography.titleMedium
                         )
+
+                        Text(
+                            text = book.author_name?.firstOrNull() ?: "",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+
+                        val description = book.first_sentence?.firstOrNull()
+
+                        if (!description.isNullOrBlank()) {
+                            Spacer(modifier = Modifier.height(4.dp))
+
+                            Text(
+                                text = description,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
                     }
                 }
             }
@@ -165,11 +203,13 @@ fun AddBookPreview() {
             progress = "40"
         ),
         searchResults = emptyList(),
+        selectedBook = null,
         onTitleChange = {},
         onAuthorChange = {},
         onProgressChange = {},
         onSearch = {},
         onSave = {},
-        onDeleteConfirm = {}
+        onDeleteConfirm = {},
+        onBookSelected = {}
     )
 }

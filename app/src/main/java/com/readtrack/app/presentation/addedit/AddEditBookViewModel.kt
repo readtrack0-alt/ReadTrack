@@ -21,6 +21,9 @@ class AddEditBookViewModel : ViewModel() {
     private val _searchResults = MutableStateFlow<List<BookDoc>>(emptyList())
     val searchResults: StateFlow<List<BookDoc>> = _searchResults
 
+    private val _selectedBook = MutableStateFlow<BookDoc?>(null)
+    val selectedBook: StateFlow<BookDoc?> = _selectedBook
+
     fun loadBook(bookId: String) {
         currentBookId = bookId
 
@@ -88,5 +91,16 @@ class AddEditBookViewModel : ViewModel() {
             val results = repository.searchBooks(query)
             _searchResults.value = results
         }
+    }
+
+    fun selectBook(book: BookDoc) {
+        _selectedBook.value = book
+
+        _uiState.value = _uiState.value.copy(
+            title = book.title ?: "",
+            author = book.author_name?.firstOrNull() ?: ""
+        )
+
+        _searchResults.value = emptyList() // clear results
     }
 }

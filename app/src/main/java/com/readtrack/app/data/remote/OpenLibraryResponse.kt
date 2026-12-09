@@ -6,5 +6,6 @@ data class OpenLibraryResponse(
 
 data class BookDoc(
     val title: String?,
-    val author_name: List<String>?
+    val author_name: List<String>?,
+    val first_sentence: List<String>?
 )
