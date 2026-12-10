@@ -46,6 +46,8 @@ fun AddEditBookContent(
 
     var showDialog by remember { mutableStateOf(false) }
 
+    var showPreviewDialog by remember { mutableStateOf(false) }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -144,7 +146,7 @@ fun AddEditBookContent(
             )
 
             Button(
-                onClick = onSave,
+                onClick = { showPreviewDialog = true },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Save")
@@ -211,6 +213,43 @@ fun AddEditBookContent(
                     title = { Text("Delete Book") },
                     text = {
                         Text("Are you sure you want to delete this book?")
+                    }
+                )
+            }
+
+            if (showPreviewDialog) {
+                AlertDialog(
+                    onDismissRequest = { showPreviewDialog = false },
+
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showPreviewDialog = false
+                                onSave()
+                            }
+                        ) {
+                            Text("Confirm")
+                        }
+                    },
+
+                    dismissButton = {
+                        TextButton(
+                            onClick = { showPreviewDialog = false }
+                        ) {
+                            Text("Cancel")
+                        }
+                    },
+
+                    title = { Text("Confirm Update") },
+
+                    text = {
+                        Column {
+
+                            Text("📚 Title: ${state.title}")
+                            Text("✍️ Author: ${state.author}")
+                            Text("📊 Progress: ${state.progress}%")
+
+                        }
                     }
                 )
             }
