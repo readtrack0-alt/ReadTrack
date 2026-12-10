@@ -1,5 +1,6 @@
 package com.readtrack.app.presentation.addedit
 
+import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -8,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.readtrack.app.data.remote.BookDoc
@@ -37,6 +39,8 @@ fun AddEditBookContent(
         }
         return
     }
+
+    val context = LocalContext.current
 
     val screenTitle = if (bookId == null) "Add Book" else "Update Book"
 
@@ -144,6 +148,28 @@ fun AddEditBookContent(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Save")
+            }
+
+            Button(
+                onClick = {
+                    val shareText = """
+            📚 Book: ${state.title}
+            ✍️ Author: ${state.author}
+            📊 Progress: ${state.progress}%
+        """.trimIndent()
+
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, shareText)
+                    }
+
+                    context.startActivity(
+                        Intent.createChooser(intent, "Share via")
+                    )
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Share Progress")
             }
 
             if (state.error != null) {
