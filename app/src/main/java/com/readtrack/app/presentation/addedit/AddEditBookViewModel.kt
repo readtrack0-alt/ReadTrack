@@ -1,19 +1,22 @@
 package com.readtrack.app.presentation.addedit
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.readtrack.app.data.model.Book
 import com.readtrack.app.data.remote.BookDoc
 import com.readtrack.app.data.repository.BookRepository
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class AddEditBookViewModel : ViewModel() {
+class AddEditBookViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repository = BookRepository()
+    private val repository = BookRepository(application)
 
-    private val _uiState = MutableStateFlow(AddEditUiState())
+    private val _uiState = MutableStateFlow(AddEditUiState(isLoading = false))
     val uiState: StateFlow<AddEditUiState> = _uiState
 
     private var currentBookId: String? = null
@@ -24,33 +27,51 @@ class AddEditBookViewModel : ViewModel() {
     private val _selectedBook = MutableStateFlow<BookDoc?>(null)
     val selectedBook: StateFlow<BookDoc?> = _selectedBook
 
+    private var searchJob: Job? = null
+
     fun loadBook(bookId: String) {
         currentBookId = bookId
 
-        _uiState.value = _uiState.value.copy(isLoading = true)
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true)
 
-        repository.getBookById(bookId) { book ->
-            book?.let {
+            val book = repository.getBookById(bookId)
+
+            if (book != null) {
                 _uiState.value = _uiState.value.copy(
-                    title = it.title,
-                    author = it.author,
-                    progress = it.progress.toString(),
+                    title = book.title,
+                    author = book.author,
+                    progress = book.progress.toString(),
                     isLoading = false
+                )
+            } else {
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    error = "Book not found"
                 )
             }
         }
     }
 
     fun onTitleChange(value: String) {
-        _uiState.value = _uiState.value.copy(title = value)
+        _uiState.value = _uiState.value.copy(
+            title = value,
+            error = null
+        )
     }
 
     fun onAuthorChange(value: String) {
-        _uiState.value = _uiState.value.copy(author = value)
+        _uiState.value = _uiState.value.copy(
+            author = value,
+            error = null
+        )
     }
 
     fun onProgressChange(value: String) {
-        _uiState.value = _uiState.value.copy(progress = value)
+        _uiState.value = _uiState.value.copy(
+            progress = value,
+            error = null
+        )
     }
 
     fun saveBook() {
@@ -61,7 +82,7 @@ class AddEditBookViewModel : ViewModel() {
             return
         }
 
-        val progressInt = state.progress.toIntOrNull() ?: 0
+        val progressInt = (state.progress.toIntOrNull() ?: 0).coerceIn(0, 100)
 
         val book = Book(
             id = currentBookId ?: "",
@@ -76,7 +97,10 @@ class AddEditBookViewModel : ViewModel() {
             repository.updateBook(book)
         }
 
-        _uiState.value = state.copy(isSaved = true)
+        _uiState.value = state.copy(
+            isSaved = true,
+            error = null
+        )
     }
 
     fun deleteBook() {
@@ -87,7 +111,15 @@ class AddEditBookViewModel : ViewModel() {
     }
 
     fun searchBooks(query: String) {
-        viewModelScope.launch {
+        searchJob?.cancel()
+
+        if (query.length < 3) {
+            _searchResults.value = emptyList()
+            return
+        }
+
+        searchJob = viewModelScope.launch {
+            delay(400)
             val results = repository.searchBooks(query)
             _searchResults.value = results
         }
@@ -98,9 +130,10 @@ class AddEditBookViewModel : ViewModel() {
 
         _uiState.value = _uiState.value.copy(
             title = book.title ?: "",
-            author = book.author_name?.firstOrNull() ?: ""
+            author = book.author_name?.firstOrNull() ?: "",
+            error = null
         )
 
-        _searchResults.value = emptyList() // clear results
+        _searchResults.value = emptyList()
     }
 }

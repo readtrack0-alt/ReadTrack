@@ -61,7 +61,7 @@ fun AuthContent(
 
 
                 Text(
-                    text = "ReadTrack",
+                    text = "CropGuide",
                     style = MaterialTheme.typography.headlineSmall.copy(
                         fontWeight = FontWeight.Bold
                     ),
