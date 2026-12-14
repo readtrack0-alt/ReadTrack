@@ -9,9 +9,11 @@ data class BookEntity(
     @PrimaryKey val id: String,
     val title: String,
     val author: String,
-    val progress: Int
+    val progress: Int,
+    val isSynced: Boolean = false,
+    val isDeleted: Boolean = false
 )
 
 fun BookEntity.toDomain() = Book(id, title, author, progress)
 
-fun Book.toEntity() = BookEntity(id, title, author, progress)
+fun Book.toEntity(isSynced: Boolean = false) = BookEntity(id, title, author, progress, isSynced = isSynced)

@@ -16,6 +16,7 @@ fun HomeScreen(
         books = state.books,
         isLoading = state.isLoading,
         error = state.error,
+        isOffline = state.isOffline,
         onAddClick = onAddClick,
         onBookClick = onBookClick
     )

@@ -7,6 +7,7 @@ import com.readtrack.app.data.local.toEntity
 import com.readtrack.app.data.model.Book
 import com.readtrack.app.data.remote.BookDoc
 import com.readtrack.app.data.remote.FirestoreService
+import com.readtrack.app.data.remote.NetworkMonitor
 import com.readtrack.app.data.remote.RetrofitInstance
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,73 +25,97 @@ class BookRepository(context: Context) {
 
     private val scope = CoroutineScope(Dispatchers.IO)
 
+    val networkMonitor = NetworkMonitor(context)
+
     fun observeBooks(): Flow<List<Book>> {
-        return dao.getBooks().map { list ->
-            list.map { it.toDomain() }
-        }
+        return dao.getBooks().map { list -> list.map { it.toDomain() } }
     }
 
-    fun listenToBooks(
-        onError: (String) -> Unit = {}
-    ) {
+    fun listenToBooks(onError: (String) -> Unit = {}) {
         booksRef.addSnapshotListener { snapshot, error ->
-
             if (error != null) {
                 onError(error.message ?: "Unknown error")
                 return@addSnapshotListener
             }
-
             val books = snapshot?.documents?.mapNotNull {
                 it.toObject(Book::class.java)
             } ?: emptyList()
 
             scope.launch {
-                dao.insertBooks(books.map { it.toEntity() })
+                dao.insertBooks(books.map { it.toEntity(isSynced = true) })
             }
         }
     }
 
     fun addBook(book: Book) {
-
         val doc = booksRef.document()
         val newBook = book.copy(id = doc.id)
 
         scope.launch {
-            dao.insertBooks(listOf(newBook.toEntity()))
-        }
+            dao.insertBooks(listOf(newBook.toEntity(isSynced = false)))
 
-        doc.set(newBook)
+            if (networkMonitor.isOnline.value) {
+                doc.set(newBook)
+                    .addOnSuccessListener { scope.launch { dao.markSynced(newBook.id) } }
+            }
+        }
+    }
+
+    fun updateBook(book: Book) {
+        scope.launch {
+            dao.insertBooks(listOf(book.toEntity(isSynced = false)))
+
+            if (networkMonitor.isOnline.value) {
+                booksRef.document(book.id).set(book)
+                    .addOnSuccessListener { scope.launch { dao.markSynced(book.id) } }
+            }
+        }
+    }
+
+    fun deleteBook(bookId: String) {
+        scope.launch {
+            dao.markDeleted(bookId)
+
+            if (networkMonitor.isOnline.value) {
+                booksRef.document(bookId).delete()
+                    .addOnSuccessListener { scope.launch { dao.hardDeleteBook(bookId) } }
+            }
+        }
     }
 
     suspend fun getBookById(bookId: String): Book? {
         return dao.getBooks()
             .map { list -> list.find { it.id == bookId }?.toDomain() }
-            .let { flow -> flow }
             .firstOrNull()
     }
 
-    fun updateBook(book: Book) {
-
+    private fun syncPendingBooks() {
         scope.launch {
-            dao.insertBooks(listOf(book.toEntity()))
+            val pending = dao.getUnsyncedBooks()
+            for (entity in pending) {
+                if (entity.isDeleted) {
+                    booksRef.document(entity.id).delete()
+                        .addOnSuccessListener { scope.launch { dao.hardDeleteBook(entity.id) } }
+                } else {
+                    val book = entity.toDomain()
+                    booksRef.document(entity.id).set(book)
+                        .addOnSuccessListener { scope.launch { dao.markSynced(entity.id) } }
+                }
+            }
         }
-
-        booksRef.document(book.id).set(book)
     }
 
-    fun deleteBook(bookId: String) {
-
+    fun startNetworkSync() {
         scope.launch {
-            dao.deleteBook(bookId)
+            networkMonitor.isOnline.collect { online ->
+                if (online) syncPendingBooks()
+            }
         }
-
-        booksRef.document(bookId).delete()
     }
 
     suspend fun searchBooks(query: String): List<BookDoc> {
         return try {
-            val response = RetrofitInstance.api.searchBooks(query)
-            response.docs
+            RetrofitInstance.api.searchBooks(query).docs
         } catch (e: Exception) {
             emptyList()
         }

@@ -17,16 +17,26 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         observeBooks()
+        observeNetwork()
         repository.listenToBooks()
+        repository.startNetworkSync()
     }
 
     private fun observeBooks() {
         viewModelScope.launch {
             repository.observeBooks().collect { books ->
-                _uiState.value = HomeUiState(
+                _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     books = books
                 )
+            }
+        }
+    }
+
+    private fun observeNetwork() {
+        viewModelScope.launch {
+            repository.networkMonitor.isOnline.collect { online ->
+                _uiState.value = _uiState.value.copy(isOffline = !online)
             }
         }
     }
