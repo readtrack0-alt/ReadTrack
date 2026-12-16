@@ -26,4 +26,7 @@ interface BookDao {
 
     @Query("DELETE FROM books WHERE id = :id")
     suspend fun hardDeleteBook(id: String)
+
+    @Query("DELETE FROM books")
+    suspend fun clearAllBooks()
 }

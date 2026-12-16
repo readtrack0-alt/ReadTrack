@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -19,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.readtrack.app.data.model.Book
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeContent(
     books: List<Book>,
@@ -26,15 +28,31 @@ fun HomeContent(
     error: String?,
     isOffline: Boolean,
     onAddClick: () -> Unit,
-    onBookClick: (String) -> Unit
+    onBookClick: (String) -> Unit,
+    onSettingsClick: () -> Unit
 ) {
     Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text("ReadTrack")
+                },
+                actions = {
+                    IconButton(onClick = onSettingsClick) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = "Settings"
+                        )
+                    }
+                }
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddClick) {
                 Text("+")
             }
         }
-    ) { padding ->
+    ){ padding ->
 
         Column(modifier = Modifier.fillMaxSize()) {
 
@@ -134,21 +152,7 @@ fun HomePreview() {
         error = null,
         isOffline = false,
         onAddClick = {},
-        onBookClick = {}
-    )
-}
-
-@Preview(showBackground = true, name = "Offline Banner")
-@Composable
-fun HomeOfflinePreview() {
-    HomeContent(
-        books = listOf(
-            Book(title = "Atomic Habits", author = "James Clear", progress = 40)
-        ),
-        isLoading = false,
-        error = null,
-        isOffline = true,
-        onAddClick = {},
-        onBookClick = {}
+        onBookClick = {},
+        onSettingsClick = {}
     )
 }

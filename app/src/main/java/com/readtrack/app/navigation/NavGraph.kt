@@ -8,6 +8,7 @@ import androidx.navigation.compose.rememberNavController
 import com.readtrack.app.presentation.addedit.AddEditBookScreen
 import com.readtrack.app.presentation.auth.AuthScreen
 import com.readtrack.app.presentation.home.HomeScreen
+import com.readtrack.app.presentation.settings.SettingsScreen
 import com.readtrack.app.presentation.splash.SplashScreen
 import com.readtrack.app.presentation.splash.SplashViewModel
 
@@ -56,6 +57,9 @@ fun ReadTrackNavGraph() {
                 },
                 onBookClick = { bookId ->
                     navController.navigate(AddEditBook(bookId))
+                },
+                onSettingsClick = {
+                    navController.navigate(Settings)
                 }
             )
         }
@@ -69,6 +73,16 @@ fun ReadTrackNavGraph() {
                 bookId = bookId,
                 onSaved = {
                     navController.popBackStack()
+                }
+            )
+        }
+
+        composable<Settings> {
+            SettingsScreen(
+                onLogout = {
+                    navController.navigate(Auth) {
+                        popUpTo(0)
+                    }
                 }
             )
         }

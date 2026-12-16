@@ -18,8 +18,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     init {
         observeBooks()
         observeNetwork()
-        repository.listenToBooks()
-        repository.startNetworkSync()
+        // Single call: manages Firestore listener lifecycle + Room clearing based on connectivity
+        repository.startNetworkAwareSync()
     }
 
     private fun observeBooks() {

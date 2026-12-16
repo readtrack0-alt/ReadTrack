@@ -1,6 +1,7 @@
 package com.readtrack.app.data.repository
 
 import android.content.Context
+import com.google.firebase.firestore.ListenerRegistration
 import com.readtrack.app.data.local.AppDatabase
 import com.readtrack.app.data.local.toDomain
 import com.readtrack.app.data.local.toEntity
@@ -27,12 +28,15 @@ class BookRepository(context: Context) {
 
     val networkMonitor = NetworkMonitor(context)
 
+    private var firestoreListener: ListenerRegistration? = null
+
     fun observeBooks(): Flow<List<Book>> {
         return dao.getBooks().map { list -> list.map { it.toDomain() } }
     }
 
-    fun listenToBooks(onError: (String) -> Unit = {}) {
-        booksRef.addSnapshotListener { snapshot, error ->
+    private fun attachFirestoreListener(onError: (String) -> Unit = {}) {
+        firestoreListener?.remove()
+        firestoreListener = booksRef.addSnapshotListener { snapshot, error ->
             if (error != null) {
                 onError(error.message ?: "Unknown error")
                 return@addSnapshotListener
@@ -43,6 +47,26 @@ class BookRepository(context: Context) {
 
             scope.launch {
                 dao.insertBooks(books.map { it.toEntity(isSynced = true) })
+            }
+        }
+    }
+
+    // When offline: just pause the listener. Room data stays intact for offline reading.
+    // When cache is cleared externally (Settings > Clear Cache), Room is empty → nothing shows.
+    private fun detachFirestoreListener() {
+        firestoreListener?.remove()
+        firestoreListener = null
+    }
+
+    fun startNetworkAwareSync(onError: (String) -> Unit = {}) {
+        scope.launch {
+            networkMonitor.isOnline.collect { online ->
+                if (online) {
+                    syncPendingBooks()
+                    attachFirestoreListener(onError)
+                } else {
+                    detachFirestoreListener()
+                }
             }
         }
     }
@@ -101,14 +125,6 @@ class BookRepository(context: Context) {
                     booksRef.document(entity.id).set(book)
                         .addOnSuccessListener { scope.launch { dao.markSynced(entity.id) } }
                 }
-            }
-        }
-    }
-
-    fun startNetworkSync() {
-        scope.launch {
-            networkMonitor.isOnline.collect { online ->
-                if (online) syncPendingBooks()
             }
         }
     }
