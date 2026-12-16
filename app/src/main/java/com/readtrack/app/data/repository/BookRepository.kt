@@ -51,8 +51,6 @@ class BookRepository(context: Context) {
         }
     }
 
-    // When offline: just pause the listener. Room data stays intact for offline reading.
-    // When cache is cleared externally (Settings > Clear Cache), Room is empty → nothing shows.
     private fun detachFirestoreListener() {
         firestoreListener?.remove()
         firestoreListener = null
