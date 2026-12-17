@@ -2,8 +2,6 @@ package com.readtrack.app.presentation.auth
 
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -14,9 +12,11 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -54,6 +55,7 @@ fun AuthContent(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var passwordVisible by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
 
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let {
@@ -81,15 +83,17 @@ fun AuthContent(
                 .background(gradient)
                 .padding(padding)
                 .imePadding(),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.TopCenter
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)
-                    .animateContentSize()
+                    .verticalScroll(rememberScrollState())
             ) {
+                Spacer(modifier = Modifier.height(48.dp))
+
                 Box(
                     modifier = Modifier
                         .size(100.dp)
@@ -248,7 +252,10 @@ fun AuthContent(
                         )
 
                         Button(
-                            onClick = onSubmit,
+                            onClick = {
+                                focusManager.clearFocus()
+                                onSubmit()
+                            },
                             enabled = state.canSubmit,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -309,6 +316,8 @@ fun AuthContent(
                         }
                     }
                 }
+
+                Spacer(modifier = Modifier.height(32.dp))
             }
         }
     }
